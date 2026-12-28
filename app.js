@@ -67,6 +67,32 @@ const commands = {
       });
     },
   },
+  encode: {
+    description: 'Encode a text to base64 and print it to stdout',
+    run() {
+      const input = process.argv[3] ?? '';
+      if (input.length === 0) {
+        process.stderr.write('Error: No input provided for encoding.\n');
+        process.exitCode = 1;
+        return;
+      }
+      const encoded = Buffer.from(input, 'utf-8').toString('base64');
+      console.log('encoded:', encoded);
+    }
+  },
+  decode: {
+    description: 'Decode a base64 string and print it to stdout',
+    run() {
+      const input = process.argv[3] ?? '';
+      if (input.length === 0) {
+        process.stderr.write('Error: No input provided for decoding.\n');
+        process.exitCode = 1;
+        return;
+      }
+      const decoded = Buffer.from(input, 'base64').toString('utf-8');
+      console.log('decoded:', decoded);
+    }
+  }
 };
 
 function main() {
