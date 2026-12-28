@@ -12,8 +12,11 @@ function loadConfig() {
   return {
     maxSize,
     debug: process.env.FILEBOX_DEBUG === 'true',
-    memoryUsage: (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1) + ' MB',
   };
+}
+
+function getMemoryUsage() {
+  return (process.memoryUsage().rss / 1024 / 1024).toFixed(1) + ' MB';
 }
 
 const app = Object.freeze({
@@ -35,7 +38,7 @@ const commands = {
       console.log('Platform:', process.platform);
       console.log('Process ID:', process.pid);
       console.log('Current working directory:', process.cwd());
-      console.log('Memory usage:', config.memoryUsage);
+      console.log('Memory usage:', getMemoryUsage());
       console.log('Maximum size:', config.maxSize);
       console.log('Debug mode:', config.debug);
       console.groupEnd();
@@ -52,9 +55,9 @@ const commands = {
   },
   watch: {
     description: 'Print memory usage every 2 seconds (Ctrl+C to stop)',
-    run(config) {
+    run() {
       const timer = setInterval(() => {
-        console.log('Memory usage:', config.memoryUsage);
+        console.log('Memory usage:', getMemoryUsage());
       }, 2000);
 
       process.on('SIGINT', () => {
@@ -76,6 +79,7 @@ function main() {
 
   if (!Object.hasOwn(commands, command)) {
     process.stderr.write(`Unknown command: ${command}\n`);
+    process.stderr.write('Run "node app.js help" to see available commands.\n');
     commands.help.run();
     process.exitCode = 1;
     return;
@@ -88,5 +92,6 @@ try {
   main();
 } catch (error) {
   console.error(`Error: ${error.message}`);
+  commands.help.run();
   process.exitCode = 1;
 }
