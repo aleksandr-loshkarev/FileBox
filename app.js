@@ -1,7 +1,7 @@
 'use strict';
 
 const DEFAULT_MAX_SIZE = 1048576;
-const signature = (hex) => Buffer.from(hex.replaceAll('', ''), 'hex');
+const signature = (hex) => Buffer.from(hex.replaceAll(' ', ''), 'hex');
 const fileTypes = [
   {
     type: 'PNG',
@@ -145,15 +145,27 @@ const commands = {
   },
   stat: {
     description: 'Print the size of a file in bytes',
-    async run() {
+    async run({ maxSize }) {
       const totalSize = Buffer.byteLength(await getFullChunks());
+      if (totalSize > maxSize) {
+        process.stderr.write(`Error: File size exceeds the maximum allowed size of ${maxSize} bytes.\n`);
+        process.exitCode = 1;
+        return;
+      }
       console.log('File size:', totalSize, 'bytes');
     }
   },
   detect: {
     description: 'Detect the type of a file based on its content',
-    async run() {
-      const found = detectType(await getFullChunks());
+    async run({ maxSize }) {
+      const file = await getFullChunks();
+      const totalSize = Buffer.byteLength(file);
+      if (totalSize > maxSize) {
+        process.stderr.write(`Error: File size exceeds the maximum allowed size of ${maxSize} bytes.\n`);
+        process.exitCode = 1;
+        return;
+      }
+      const found = detectType(file);
       console.log('Type:', found ? `${found.type} (${found.mime})` : 'unknown');
     }
   }
