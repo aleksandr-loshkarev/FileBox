@@ -1,5 +1,17 @@
 'use strict';
 
+const DEFAULT_MAX_SIZE = 1048576;
+
+function loadConfig() {
+  const maxSize = Number(process.env.FILEBOX_MAX_SIZE ?? DEFAULT_MAX_SIZE);
+
+  if (!Number.isInteger(maxSize) || maxSize <= 0) {
+    throw new Error(`FILEBOX_MAX_SIZE must be a positive integer, got "${process.env.FILEBOX_MAX_SIZE}"`);
+  }
+
+  return { maxSize, debug: process.env.FILEBOX_DEBUG === 'true' };
+}
+
 const app = Object.freeze({
   name: 'FileBox',
   version: '0.1.0',
@@ -23,7 +35,7 @@ const commands = {
   status() {
     console.log(`${app.name} is running`);
   },
-  info() {
+  info(config) {
     console.log(`${app.name} version ${app.version}`);
     console.log(`Started at: ${app.startedAt}`);
     console.log('Node.js version:', process.versions.node);
@@ -31,18 +43,35 @@ const commands = {
     console.log('Process ID:', process.pid);
     console.log('Current working directory:', process.cwd());
     console.log('Usage memory in Mb:', (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1) + ' MB');
+    console.log('Maximum size:', config.maxSize);
+    console.log('Debug mode:', config.debug);
   },
   help() {
     console.log(`Available commands: ${Object.keys(commands).join(', ')}`);
   }
 };
 
-const command = process.argv[2] ?? 'help';
+function main() {
+  const command = process.argv[2] ?? 'help';
+  const config = loadConfig();
 
-if (Object.hasOwn(commands, command)) {
-  commands[command]();
-} else {
-  console.error(`Unknown command: ${command}`);
-  commands.help();
+  if (config.debug) {
+    console.error(`[debug] command: ${command}`);
+  }
+
+  if (!Object.hasOwn(commands, command)) {
+    console.error(`Unknown command: ${command}`);
+    commands.help();
+    process.exitCode = 1;
+    return;
+  }
+
+  commands[command](config);
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(`Error: ${error.message}`);
   process.exitCode = 1;
 }
