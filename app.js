@@ -61,7 +61,6 @@ const commands = {
         clearInterval(timer);
         const uptime = ((Date.now() - new Date(app.startedAt).getTime()) / 1000).toFixed(0);
         console.log(`Stopped after ${uptime} s`);
-        process.exit();
       });
     },
   },
