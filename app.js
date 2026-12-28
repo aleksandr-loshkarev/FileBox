@@ -150,15 +150,15 @@ const commands = {
   },
   stat: {
     description: 'Print the size of a file in bytes',
-    async run() {
-      const totalSize = Buffer.byteLength(await getFullChunks());
+    async run({ maxSize }) {
+      const totalSize = Buffer.byteLength(await getFullChunks(maxSize));
       console.log('File size:', totalSize, 'bytes');
     }
   },
   detect: {
     description: 'Detect the type of a file based on its content',
-    async run() {
-      const file = await getFullChunks();
+    async run({ maxSize }) {
+      const file = await getFullChunks(maxSize);
       const found = detectType(file);
       console.log('Type:', found ? `${found.type} (${found.mime})` : 'unknown');
     }
@@ -183,9 +183,7 @@ async function main() {
   await commands[command].run(config);
 }
 
-try {
-  await main();
-} catch (error) {
+main().catch((error) => {
   console.error(`Error: ${error.message}`);
   process.exitCode = 1;
-}
+});
