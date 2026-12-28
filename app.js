@@ -1,5 +1,7 @@
 'use strict';
 
+const fs = require('fs');
+
 const DEFAULT_MAX_SIZE = 1048576;
 
 function loadConfig() {
@@ -104,6 +106,16 @@ const commands = {
       }
       console.log('Length:', input.length);
       console.log('Byte size:', Buffer.byteLength(input, 'utf-8'));
+    }
+  },
+  stat: {
+    description: 'Print the size of a file in bytes',
+    async run() {
+      let totalSize = 0;
+      for await (const chunk of process.stdin) {
+        totalSize += Buffer.byteLength(chunk, 'utf-8');
+      }
+      console.log('File size:', totalSize, 'bytes');
     }
   }
 };
