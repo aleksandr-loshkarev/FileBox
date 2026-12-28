@@ -9,7 +9,11 @@ function loadConfig() {
     throw new Error(`FILEBOX_MAX_SIZE must be a positive integer, got "${process.env.FILEBOX_MAX_SIZE}"`);
   }
 
-  return { maxSize, debug: process.env.FILEBOX_DEBUG === 'true' };
+  return {
+    maxSize,
+    debug: process.env.FILEBOX_DEBUG === 'true',
+    memoryUsage: (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1) + ' MB',
+  };
 }
 
 const app = Object.freeze({
@@ -21,46 +25,46 @@ const app = Object.freeze({
 globalThis.filebox = app;
 
 const commands = {
-  start() {
-    console.log(`${app.name} is started`);
-    console.log(`${app.name}:`, app);
+  info: {
+    description: 'Show version, environment and settings',
+    run(config) {
+      console.group('Application Info:');
+      console.log(`${app.name} version ${app.version}`);
+      console.log(`Started at: ${app.startedAt}`);
+      console.log('Node.js version:', process.versions.node);
+      console.log('Platform:', process.platform);
+      console.log('Process ID:', process.pid);
+      console.log('Current working directory:', process.cwd());
+      console.log('Memory usage:', config.memoryUsage);
+      console.log('Maximum size:', config.maxSize);
+      console.log('Debug mode:', config.debug);
+      console.groupEnd();
+    },
   },
-  stop() {
-    console.log(`${app.name} is stopped`);
+  help: {
+    description: 'Show the list of available commands',
+    run() {
+      console.log('Available commands:');
+      for (const [name, { description }] of Object.entries(commands)) {
+        console.log(`  ${name.padEnd(10)}${description}`);
+      }
+    },
   },
-  restart() {
-    commands.stop();
-    commands.start();
-  },
-  status() {
-    console.log(`${app.name} is running`);
-  },
-  info(config) {
-    console.log(`${app.name} version ${app.version}`);
-    console.log(`Started at: ${app.startedAt}`);
-    console.log('Node.js version:', process.versions.node);
-    console.log('Platform:', process.platform);
-    console.log('Process ID:', process.pid);
-    console.log('Current working directory:', process.cwd());
-    console.log('Usage memory in Mb:', (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1) + ' MB');
-    console.log('Maximum size:', config.maxSize);
-    console.log('Debug mode:', config.debug);
-  },
-  help() {
-    console.log(`Available commands: ${Object.keys(commands).join(', ')}`);
-  },
-  watch() {
-    const timer = setInterval(() => {
-      console.log('Usage memory in Mb:', (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1) + ' MB');
-    }, 2000);
+  watch: {
+    description: 'Print memory usage every 2 seconds (Ctrl+C to stop)',
+    run(config) {
+      const timer = setInterval(() => {
+        console.log('Memory usage:', config.memoryUsage);
+      }, 2000);
 
-    process.on('SIGINT', () => {
-      clearInterval(timer);
-      const uptime = ((Date.now() - new Date(app.startedAt).getTime()) / 1000).toFixed(0);
-      console.log(`Stopped after ${uptime} s`);
-      process.exit();
-    });
-  }
+      process.on('SIGINT', () => {
+        clearInterval(timer);
+        const uptime = ((Date.now() - new Date(app.startedAt).getTime()) / 1000).toFixed(0);
+        console.log(`Stopped after ${uptime} s`);
+        process.exit();
+      });
+    },
+  },
 };
 
 function main() {
@@ -72,13 +76,13 @@ function main() {
   }
 
   if (!Object.hasOwn(commands, command)) {
-    console.error(`Unknown command: ${command}`);
-    commands.help();
+    process.stderr.write(`Unknown command: ${command}\n`);
+    commands.help.run();
     process.exitCode = 1;
     return;
   }
 
-  commands[command](config);
+  commands[command].run(config);
 }
 
 try {
