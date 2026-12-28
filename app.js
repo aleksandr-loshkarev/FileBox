@@ -1,8 +1,43 @@
 'use strict';
 
-const fs = require('fs');
-
 const DEFAULT_MAX_SIZE = 1048576;
+const signature = (hex) => Buffer.from(hex.replaceAll('', ''), 'hex');
+const fileTypes = [
+  {
+    type: 'PNG',
+    bytes: signature('89 50 4E 47 0D 0A 1A 0A'),
+    offset: 0,
+    mime: 'image/png',
+  },
+  {
+    type: 'JPEG',
+    bytes: signature('FF D8 FF'),
+    offset: 0,
+    mime: 'image/jpeg',
+  },
+  {
+    type: 'PDF',
+    bytes: signature('25 50 44 46 2D'),
+    offset: 0,
+    mime: 'application/pdf',
+  }
+];
+
+function detectType(buffer) {
+  return fileTypes.find(({ offset, bytes }) =>
+    buffer.subarray(offset, offset + bytes.length).equals(bytes)
+  );
+}
+
+async function getFullChunks() {
+  const chunks = [];
+
+  for await (const chunk of process.stdin) {
+    chunks.push(chunk);
+  }
+
+  return Buffer.concat(chunks);
+}
 
 function loadConfig() {
   const maxSize = Number(process.env.FILEBOX_MAX_SIZE ?? DEFAULT_MAX_SIZE);
@@ -111,11 +146,15 @@ const commands = {
   stat: {
     description: 'Print the size of a file in bytes',
     async run() {
-      let totalSize = 0;
-      for await (const chunk of process.stdin) {
-        totalSize += Buffer.byteLength(chunk, 'utf-8');
-      }
+      const totalSize = Buffer.byteLength(await getFullChunks());
       console.log('File size:', totalSize, 'bytes');
+    }
+  },
+  detect: {
+    description: 'Detect the type of a file based on its content',
+    async run() {
+      const found = detectType(await getFullChunks());
+      console.log('Type:', found ? `${found.type} (${found.mime})` : 'unknown');
     }
   }
 };
