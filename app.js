@@ -80,7 +80,6 @@ function main() {
   if (!Object.hasOwn(commands, command)) {
     process.stderr.write(`Unknown command: ${command}\n`);
     process.stderr.write('Run "node app.js help" to see available commands.\n');
-    commands.help.run();
     process.exitCode = 1;
     return;
   }
@@ -92,6 +91,5 @@ try {
   main();
 } catch (error) {
   console.error(`Error: ${error.message}`);
-  commands.help.run();
   process.exitCode = 1;
 }
