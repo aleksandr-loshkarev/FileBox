@@ -29,10 +29,15 @@ function detectType(buffer) {
   );
 }
 
-async function getFullChunks() {
+async function getFullChunks(maxSize) {
   const chunks = [];
+  let size = 0;
 
   for await (const chunk of process.stdin) {
+    size += chunk.length;
+    if (size > maxSize) {
+      throw new Error(`File size exceeds the maximum allowed size of ${maxSize} bytes.`);
+    }
     chunks.push(chunk);
   }
 
@@ -67,7 +72,7 @@ globalThis.filebox = app;
 const commands = {
   info: {
     description: 'Show version, environment and settings',
-    run(config) {
+    async run(config) {
       console.group('Application Info:');
       console.log(`${app.name} version ${app.version}`);
       console.log(`Started at: ${app.startedAt}`);
@@ -83,7 +88,7 @@ const commands = {
   },
   help: {
     description: 'Show the list of available commands',
-    run() {
+    async run() {
       console.log('Available commands:');
       for (const [name, { description }] of Object.entries(commands)) {
         console.log(`  ${name.padEnd(10)}${description}`);
@@ -92,7 +97,7 @@ const commands = {
   },
   watch: {
     description: 'Print memory usage every 2 seconds (Ctrl+C to stop)',
-    run() {
+    async run() {
       const timer = setInterval(() => {
         console.log('Memory usage:', getMemoryUsage());
       }, 2000);
@@ -106,7 +111,7 @@ const commands = {
   },
   encode: {
     description: 'Encode a text to base64 and print it to stdout',
-    run() {
+    async run() {
       const input = process.argv[3] ?? '';
       if (input.length === 0) {
         process.stderr.write('Error: No input provided for encoding.\n');
@@ -114,7 +119,7 @@ const commands = {
         return;
       }
       const encoded = Buffer.from(input, 'utf-8').toString('base64');
-      console.log('encoded:', encoded);
+      console.log(encoded);
     }
   },
   decode: {
@@ -127,11 +132,11 @@ const commands = {
         return;
       }
       const decoded = Buffer.from(input, 'base64').toString('utf-8');
-      console.log('decoded:', decoded);
+      console.log(decoded);
     }
   },
   size: {
-    description: 'Print the length of a string an its byte size',
+    description: 'Print the length of a string and its byte size',
     run() {
       const input = process.argv[3] ?? '';
       if (input.length === 0) {
@@ -145,33 +150,22 @@ const commands = {
   },
   stat: {
     description: 'Print the size of a file in bytes',
-    async run({ maxSize }) {
+    async run() {
       const totalSize = Buffer.byteLength(await getFullChunks());
-      if (totalSize > maxSize) {
-        process.stderr.write(`Error: File size exceeds the maximum allowed size of ${maxSize} bytes.\n`);
-        process.exitCode = 1;
-        return;
-      }
       console.log('File size:', totalSize, 'bytes');
     }
   },
   detect: {
     description: 'Detect the type of a file based on its content',
-    async run({ maxSize }) {
+    async run() {
       const file = await getFullChunks();
-      const totalSize = Buffer.byteLength(file);
-      if (totalSize > maxSize) {
-        process.stderr.write(`Error: File size exceeds the maximum allowed size of ${maxSize} bytes.\n`);
-        process.exitCode = 1;
-        return;
-      }
       const found = detectType(file);
       console.log('Type:', found ? `${found.type} (${found.mime})` : 'unknown');
     }
   }
 };
 
-function main() {
+async function main() {
   const command = process.argv[2] ?? 'help';
   const config = loadConfig();
 
@@ -186,11 +180,11 @@ function main() {
     return;
   }
 
-  commands[command].run(config);
+  await commands[command].run(config);
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   console.error(`Error: ${error.message}`);
   process.exitCode = 1;
