@@ -48,6 +48,18 @@ const commands = {
   },
   help() {
     console.log(`Available commands: ${Object.keys(commands).join(', ')}`);
+  },
+  watch() {
+    const timer = setInterval(() => {
+      console.log('Usage memory in Mb:', (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1) + ' MB');
+    }, 2000);
+
+    process.on('SIGINT', () => {
+      clearInterval(timer);
+      const uptime = ((Date.now() - new Date(app.startedAt).getTime()) / 1000).toFixed(0);
+      console.log(`Stopped after ${uptime} s`);
+      process.exit();
+    });
   }
 };
 
