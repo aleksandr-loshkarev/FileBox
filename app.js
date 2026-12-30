@@ -5,7 +5,7 @@ const commands = require('./commands');
 
 async function main() {
   const command = process.argv[2] ?? 'help';
-  const config = loadConfig(commands);
+  const config = loadConfig();
 
   if (config.debug) {
     console.error(`[debug] command: ${command}`);
@@ -18,7 +18,7 @@ async function main() {
     return;
   }
 
-  await commands[command].run(config);
+  await commands[command].run({ ...config, commands });
 }
 
 if (require.main === module) {
