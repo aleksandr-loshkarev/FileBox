@@ -1,6 +1,6 @@
 const DEFAULT_MAX_SIZE = 1048576;
 
-function loadConfig() {
+function loadConfig(commands) {
   const maxSize = Number(process.env.FILEBOX_MAX_SIZE ?? DEFAULT_MAX_SIZE);
 
   if (!Number.isInteger(maxSize) || maxSize <= 0) {
@@ -10,6 +10,7 @@ function loadConfig() {
   return {
     maxSize,
     debug: process.env.FILEBOX_DEBUG === 'true',
+    commands,
   };
 }
 

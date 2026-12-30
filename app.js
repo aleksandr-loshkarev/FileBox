@@ -1,110 +1,11 @@
 'use strict';
 
 const { loadConfig } = require('./config');
-const { readStdin } = require('./lib/read-stdin');
-const { detectType } = require('./lib/detect-type');
-const { getMemoryUsage } = require('./lib/memory');
-const { app } = require('./app-info');
-
-const commands = {
-  info: {
-    description: 'Show version, environment and settings',
-    async run(config) {
-      console.group('Application Info:');
-      console.log(`${app.name} version ${app.version}`);
-      console.log(`Started at: ${app.startedAt}`);
-      console.log('Node.js version:', process.versions.node);
-      console.log('Platform:', process.platform);
-      console.log('Process ID:', process.pid);
-      console.log('Current working directory:', process.cwd());
-      console.log('Memory usage:', getMemoryUsage());
-      console.log('Maximum size:', config.maxSize);
-      console.log('Debug mode:', config.debug);
-      console.groupEnd();
-    },
-  },
-  help: {
-    description: 'Show the list of available commands',
-    async run() {
-      console.log('Available commands:');
-      for (const [name, { description }] of Object.entries(commands)) {
-        console.log(`  ${name.padEnd(10)}${description}`);
-      }
-    },
-  },
-  watch: {
-    description: 'Print memory usage every 2 seconds (Ctrl+C to stop)',
-    async run() {
-      const timer = setInterval(() => {
-        console.log('Memory usage:', getMemoryUsage());
-      }, 2000);
-
-      process.on('SIGINT', () => {
-        clearInterval(timer);
-        const uptime = ((Date.now() - new Date(app.startedAt).getTime()) / 1000).toFixed(0);
-        console.log(`Stopped after ${uptime} s`);
-      });
-    },
-  },
-  encode: {
-    description: 'Encode a text to base64 and print it to stdout',
-    async run() {
-      const input = process.argv[3] ?? '';
-      if (input.length === 0) {
-        process.stderr.write('Error: No input provided for encoding.\n');
-        process.exitCode = 1;
-        return;
-      }
-      const encoded = Buffer.from(input, 'utf-8').toString('base64');
-      console.log(encoded);
-    }
-  },
-  decode: {
-    description: 'Decode a base64 string and print it to stdout',
-    run() {
-      const input = process.argv[3] ?? '';
-      if (input.length === 0) {
-        process.stderr.write('Error: No input provided for decoding.\n');
-        process.exitCode = 1;
-        return;
-      }
-      const decoded = Buffer.from(input, 'base64').toString('utf-8');
-      console.log(decoded);
-    }
-  },
-  size: {
-    description: 'Print the length of a string and its byte size',
-    run() {
-      const input = process.argv[3] ?? '';
-      if (input.length === 0) {
-        process.stderr.write('Error: No input provided for size calculation.\n');
-        process.exitCode = 1;
-        return;
-      }
-      console.log('Length:', input.length);
-      console.log('Byte size:', Buffer.byteLength(input, 'utf-8'));
-    }
-  },
-  stat: {
-    description: 'Print the size of a file in bytes',
-    async run({ maxSize }) {
-      const totalSize = Buffer.byteLength(await readStdin(maxSize));
-      console.log('File size:', totalSize, 'bytes');
-    }
-  },
-  detect: {
-    description: 'Detect the type of a file based on its content',
-    async run({ maxSize }) {
-      const file = await readStdin(maxSize);
-      const found = detectType(file);
-      console.log('Type:', found ? `${found.type} (${found.mime})` : 'unknown');
-    }
-  }
-};
+const commands = require('./commands');
 
 async function main() {
   const command = process.argv[2] ?? 'help';
-  const config = loadConfig();
+  const config = loadConfig(commands);
 
   if (config.debug) {
     console.error(`[debug] command: ${command}`);
