@@ -1,6 +1,8 @@
 'use strict';
 
-const DEFAULT_MAX_SIZE = 1048576;
+const { loadConfig } = require('./config');
+const { app } = require('./app-info');
+
 const signature = (hex) => Buffer.from(hex.replaceAll(' ', ''), 'hex');
 const fileTypes = [
   {
@@ -44,30 +46,9 @@ async function getFullChunks(maxSize) {
   return Buffer.concat(chunks);
 }
 
-function loadConfig() {
-  const maxSize = Number(process.env.FILEBOX_MAX_SIZE ?? DEFAULT_MAX_SIZE);
-
-  if (!Number.isInteger(maxSize) || maxSize <= 0) {
-    throw new Error(`FILEBOX_MAX_SIZE must be a positive integer, got "${process.env.FILEBOX_MAX_SIZE}"`);
-  }
-
-  return {
-    maxSize,
-    debug: process.env.FILEBOX_DEBUG === 'true',
-  };
-}
-
 function getMemoryUsage() {
   return (process.memoryUsage().rss / 1024 / 1024).toFixed(1) + ' MB';
 }
-
-const app = Object.freeze({
-  name: 'FileBox',
-  version: '0.1.0',
-  startedAt: new Date().toISOString(),
-});
-
-globalThis.filebox = app;
 
 const commands = {
   info: {
