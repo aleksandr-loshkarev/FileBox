@@ -1,3 +1,5 @@
+'use strict';
+
 module.exports = {
   description: 'Print the length of a string and its byte size',
   run() {

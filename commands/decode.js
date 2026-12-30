@@ -1,3 +1,5 @@
+'use strict';
+
 module.exports = {
   description: 'Decode a base64 string and print it to stdout',
   run() {

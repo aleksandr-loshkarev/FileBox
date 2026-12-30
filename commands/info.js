@@ -1,3 +1,5 @@
+'use strict';
+
 const { app } = require('../app-info');
 const { getMemoryUsage } = require('../lib/memory');
 

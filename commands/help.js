@@ -1,3 +1,5 @@
+'use strict';
+
 module.exports = {
   description: 'Show the list of available commands',
   async run({commands}) {

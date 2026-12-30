@@ -1,3 +1,5 @@
+'use strict';
+
 module.exports = {
   description: 'Encode a text to base64 and print it to stdout',
   async run() {

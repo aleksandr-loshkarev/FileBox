@@ -1,3 +1,5 @@
+'use strict';
+
 const info = require('./info');
 const help = require('./help');
 const watch = require('./watch');

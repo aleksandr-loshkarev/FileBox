@@ -1,3 +1,5 @@
+'use strict';
+
 const { readStdin } = require('../lib/read-stdin');
 
 module.exports = {
