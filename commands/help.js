@@ -1,6 +1,4 @@
-'use strict';
-
-module.exports = {
+export default {
   description: 'Show the list of available commands',
   async run({commands}) {
     console.log('Available commands:');

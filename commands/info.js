@@ -1,9 +1,7 @@
-'use strict';
+import { app } from '../app-info.js';
+import { getMemoryUsage } from '../lib/memory.js';
 
-const { app } = require('../app-info');
-const { getMemoryUsage } = require('../lib/memory');
-
-module.exports = {
+export default {
   description: 'Show version, environment and settings',
   async run(config) {
     console.group('Application Info:');

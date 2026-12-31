@@ -1,7 +1,5 @@
-'use strict';
-
-const { loadConfig } = require('./config');
-const commands = require('./commands');
+import { loadConfig } from './config.js';
+import commands from './commands/index.js';
 
 async function main() {
   const command = process.argv[2] ?? 'help';
@@ -21,7 +19,7 @@ async function main() {
   await commands[command].run({ ...config, commands });
 }
 
-if (require.main === module) {
+if (import.meta.main) {
   main().catch((error) => {
     console.error(`Error: ${error.message}`);
     process.exitCode = 1;
