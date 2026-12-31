@@ -1,6 +1,4 @@
-'use strict';
-
-module.exports = {
+export default {
   description: 'Encode a text to base64 and print it to stdout',
   async run() {
     const input = process.argv[3] ?? '';

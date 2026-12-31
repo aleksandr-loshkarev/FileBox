@@ -1,6 +1,4 @@
-'use strict';
-
-module.exports = {
+export default {
   description: 'Print the length of a string and its byte size',
   run() {
     const input = process.argv[3] ?? '';

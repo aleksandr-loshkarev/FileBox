@@ -1,9 +1,6 @@
-'use strict';
+import { readStdin, detectType } from '../lib/index.js';
 
-const { readStdin } = require('../lib/read-stdin');
-const { detectType } = require('../lib/detect-type');
-
-module.exports = {
+export default {
   description: 'Detect the type of a file based on its content',
   async run({ maxSize }) {
     const file = await readStdin(maxSize);

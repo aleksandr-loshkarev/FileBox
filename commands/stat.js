@@ -1,8 +1,6 @@
-'use strict';
+import { readStdin } from '../lib/index.js';
 
-const { readStdin } = require('../lib/read-stdin');
-
-module.exports = {
+export default {
   description: 'Print the size of a file in bytes',
   async run({ maxSize }) {
     const totalSize = Buffer.byteLength(await readStdin(maxSize));

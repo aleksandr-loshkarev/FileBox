@@ -1,6 +1,4 @@
-'use strict';
-
-module.exports = {
+export default {
   description: 'Decode a base64 string and print it to stdout',
   run() {
     const input = process.argv[3] ?? '';

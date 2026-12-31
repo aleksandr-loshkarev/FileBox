@@ -1,5 +1,3 @@
-'use strict';
-
 const DEFAULT_MAX_SIZE = 1048576;
 
 function loadConfig() {
@@ -15,4 +13,4 @@ function loadConfig() {
   };
 }
 
-module.exports = { loadConfig };
+export { loadConfig };

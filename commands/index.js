@@ -1,21 +1,10 @@
-'use strict';
-
-const info = require('./info');
-const help = require('./help');
-const watch = require('./watch');
-const encode = require('./encode');
-const decode = require('./decode');
-const size = require('./size');
-const stat = require('./stat');
-const detect = require('./detect');
-
-module.exports = {
-  info,
-  help,
-  watch,
-  encode,
-  decode,
-  size,
-  stat,
-  detect,
+export default {
+  info: () => import('./info.js'),
+  help: () => import('./help.js'),
+  watch: () => import('./watch.js'),
+  encode: () => import('./encode.js'),
+  decode: () => import('./decode.js'),
+  size: () => import('./size.js'),
+  stat: () => import('./stat.js'),
+  detect: () => import('./detect.js'),
 };
