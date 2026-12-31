@@ -1,5 +1,5 @@
 import { app } from '../app-info.js';
-import { getMemoryUsage } from '../lib/memory.js';
+import { getMemoryUsage } from '../lib/index.js';
 
 export default {
   description: 'Show version, environment and settings',

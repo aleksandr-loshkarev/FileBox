@@ -1,4 +1,4 @@
-import { readStdin } from '../lib/read-stdin.js';
+import { readStdin } from '../lib/index.js';
 
 export default {
   description: 'Print the size of a file in bytes',

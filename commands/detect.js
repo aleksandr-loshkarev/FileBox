@@ -1,5 +1,4 @@
-import { readStdin } from '../lib/read-stdin.js';
-import { detectType } from '../lib/detect-type.js';
+import { readStdin, detectType } from '../lib/index.js';
 
 export default {
   description: 'Detect the type of a file based on its content',
