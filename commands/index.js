@@ -1,19 +1,10 @@
-import info from './info.js';
-import help from './help.js';
-import watch from './watch.js';
-import encode from './encode.js';
-import decode from './decode.js';
-import size from './size.js';
-import stat from './stat.js';
-import detect from './detect.js';
-
 export default {
-  info,
-  help,
-  watch,
-  encode,
-  decode,
-  size,
-  stat,
-  detect,
+  info: () => import('./info.js'),
+  help: () => import('./help.js'),
+  watch: () => import('./watch.js'),
+  encode: () => import('./encode.js'),
+  decode: () => import('./decode.js'),
+  size: () => import('./size.js'),
+  stat: () => import('./stat.js'),
+  detect: () => import('./detect.js'),
 };

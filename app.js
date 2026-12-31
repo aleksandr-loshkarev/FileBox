@@ -16,7 +16,8 @@ async function main() {
     return;
   }
 
-  await commands[command].run({ ...config, commands });
+  const module = await commands[command]();
+  await module.default.run({ ...config, commands });
 }
 
 if (import.meta.main) {
